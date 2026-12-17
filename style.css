@@ -1,32 +1,144 @@
-:root{--bg:#0c1422;--panel:#131f30;--text:#f1f3f4;--muted:#a9b5c6;--accent:#73d8c3;--line:#29374a}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:100}header{position:sticky;top:0;z-index:20;background:#0c1422ed;backdrop-filter:blur(15px);border-bottom:1px solid var(--line)}nav,main,footer{max-width:1180px;margin:auto;padding-inline:32px}.brand span,h1 span,h2 span,.hero-art span{color:var(--accent)}.hero{min-height:85vh;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:48px;padding-block:80px}.eyebrow{font-size:11px;letter-spacing:.22em;color:var(--accent);font-weight:700}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(64px,10vw,128px);line-height:.95;letter-spacing:-.075em;margin-bottom:30px}h2{font-size:clamp(40px,6vw,72px);letter-spacing:-.055em;line-height:1.1;margin-bottom:18px}h3{font-size:23px;line-height:1.3;letter-spacing:-.03em;margin-bottom:12px}.intro{font-size:25px;line-height:1.4}.muted,.section-head>p:last-child,.card p,.timeline p,.sport p,.sport small,.contact p{color:var(--muted)}.button{display:inline-block;background:var(--accent);color:var(--bg);padding:12px 20px;border-radius:6px;font-weight:650;font-size:14px;margin:10px 8px 0 0}.button.outline{background:transparent;color:var(--text);border:1px solid var(--line)}.hero-art{aspect-ratio:1;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,#233c47,transparent 70%);border:1px solid var(--line);border-radius:50%}.hero-art strong{font-size:clamp(60px,12vw,150px);letter-spacing:-.1em}.hero-art small{position:absolute;bottom:18%;font-size:9px;letter-spacing:.18em;color:var(--muted)}.orbit{position:absolute;border:1px solid #73d8c340;border-radius:50%;width:80%;height:80%;transform:rotate(-35deg) scaleY(.55)}.o2{transform:rotate(35deg) scaleY(.55)}.o3{transform:rotate(90deg) scaleY(.55)}.section{padding-block:90px;border-top:1px solid var(--line)}.section-head{margin-bottom:36px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.card,.sport{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:transform .25s,border-color .25s}.card:hover,.sport:hover{transform:translateY(-5px);border-color:var(--accent)}.visual{height:190px;position:relative;display:grid;place-items:center;background:linear-gradient(145deg,#203e48,#101b2a);color:var(--accent)}.visual small{position:absolute;bottom:12px;left:16px;font-size:10px;letter-spacing:.13em}.visual svg{width:90%}.card-body,.sport{padding:24px}.tags{display:flex;gap:6px;flex-wrap:wrap}.tags span{font-size:11px;padding:4px 9px;border:1px solid var(--line);border-radius:4px;color:var(--muted)}.mock{display:flex;align-items:end;gap:12px;height:100px}.mock i{width:24px;background:var(--accent);height:40%;border-radius:3px}.mock i:nth-child(2){height:70%}.mock i:nth-child(3){height:50%}.mock i:nth-child(4){height:95%}.mock i:nth-child(5){height:80%}.checkmark{font-size:70px;border:1px solid var(--accent);border-radius:50%;width:100px;height:100px;text-align:center;line-height:100px}.timeline-item{display:grid;grid-template-columns:120px 1fr;gap:25px;padding:28px 0;border-bottom:1px solid var(--line)}.year{color:var(--accent);font-weight:700}.sports-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.sport-icon{font-size:48px;color:var(--accent)}.contact{text-align:center}footer{display:flex;justify-content:space-between;padding-block:28px;color:var(--muted);font-size:13px}.js .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.js .reveal.visible{opacity:1;transform:translateY(0)}@media(max-width:760px){nav,main,footer{padding-inline:20px}.hero{grid-template-columns:1fr;min-height:auto;gap:32px;padding-block:65px}.hero-art{max-width:340px;width:100%;margin:auto}.cards,.sports-grid{grid-template-columns:1fr}.section{padding-block:60px}.timeline-item{grid-template-columns:65px 1fr;gap:12px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}.js .reveal{opacity:1;transform:none}}
 
+/* ==================================================
+   01. COLOUR PALETTE & TYPOGRAPHY
+================================================== */
 
-/* ========================================
-   CENTERED NAVIGATION
-========================================= */
-header nav {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 60px minmax(0, 1fr);
-    align-items: center;
-    max-width: 820px;
-    min-height: 88px;
-    gap: 28px;
+:root {
+    /* Primary Colour Palette */
+    --cream: #F3EEE3;
+    --ink: #111111;
+    --orange: #D9541E;
+
+    /* Dynamic Theme Colours */
+    --bg: var(--cream);
+    --fg: var(--ink);
+    --muted: #625D54;
+    --accent: #A83B15;
+
+    /* Supporting Colours */
+    --line: rgba(100, 100, 100, 0.35);
+    --panel: #faf6ee;
+
+    /* Typography */
+    --heading: 'Space Grotesk', Arial, sans-serif;
+    --body: Inter, system-ui, sans-serif;
 }
+
+
+/* ==================================================
+   02. GLOBAL STYLES
+================================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.65 var(--body);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+
+/* ==================================================
+   03. ACCESSIBILITY
+================================================== */
+
+:focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 4px;
+}
+
+.skip {
+    position: fixed;
+    top: -100px;
+    left: 12px;
+    z-index: 200;
+
+    background: var(--cream);
+    color: var(--ink);
+    padding: 12px;
+}
+
+.skip:focus {
+    top: 8px;
+}
+
+
+/* ==================================================
+   04. SCROLL PROGRESS BAR
+================================================== */
+
+#progress {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 100;
+
+    height: 4px;
+    width: 0;
+
+    background: var(--orange);
+}
+
+
+/* ==================================================
+   05. HEADER & NAVIGATION
+================================================== */
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+}
+
+nav {
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr;
+    align-items: center;
+    gap: 24px;
+
+    max-width: 850px;
+    min-height: 86px;
+
+    margin: auto;
+    padding: 0 24px;
+}
+
+
+/* Navigation Links */
 
 .links {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: center;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+
     text-align: center;
-    gap: 12px;
 }
 
 .links a {
     font-size: 14px;
-    font-weight: 500;
-    color: var(--muted);
-    padding-block: 10px;
-    transition: color .2s ease;
+    font-weight: 600;
+
+    padding: 12px 0;
 }
 
 .links a:hover,
@@ -34,51 +146,812 @@ header nav {
     color: var(--accent);
 }
 
+
+/* Centred FF Logo */
+
 .brand {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-content: center;
+    grid-auto-flow: column;
+
     width: 60px;
     height: 60px;
+
     border-radius: 50%;
-    border: 1px solid var(--accent);
-    background: radial-gradient(circle at 30% 20%, #315b60, #142534 80%);
-    box-shadow: inset 0 0 0 4px #73d8c315, 0 0 18px #73d8c31a;
-    font-size: 26px;
-    font-weight: 800;
-    letter-spacing: -1px;
-    transition: box-shadow .2s ease;
+    border: 1px solid #777;
+
+    background: var(--ink);
+    color: var(--cream);
+
+    font: 800 26px var(--heading);
+    letter-spacing: -2px;
 }
 
-.brand:hover {
-    box-shadow: inset 0 0 0 4px #73d8c330, 0 0 22px #73d8c340;
+.brand span {
+    color: #F18B60;
 }
 
-@media (max-width: 600px) {
-    header nav {
-        grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
-        gap: 8px;
-        min-height: 72px;
-        padding-inline: 10px;
+
+/* ==================================================
+   06. SHARED SECTION LAYOUT
+================================================== */
+
+/*
+   The body provides one continuous background.
+   Individual sections remain transparent to allow
+   seamless scroll-driven colour transitions.
+*/
+
+main > section {
+    padding:
+        clamp(85px, 12vw, 160px)
+        max(24px, calc((100% - 1120px) / 2));
+
+    min-height: 65vh;
+}
+
+.section-head {
+    margin-bottom: 42px;
+}
+
+
+/* ==================================================
+   07. TYPOGRAPHY
+================================================== */
+
+h1,
+h2,
+h3,
+p {
+    margin: 0 0 18px;
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--heading);
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+}
+
+
+/* Main Heading */
+
+h1 {
+    font-size: clamp(66px, 12vw, 155px);
+    line-height: 0.85;
+
+    margin: 24px 0 32px;
+
+    text-transform: uppercase;
+}
+
+
+/* Section Headings */
+
+h2 {
+    font-size: clamp(40px, 7vw, 88px);
+}
+
+h3 {
+    font-size: clamp(22px, 3vw, 32px);
+}
+
+h1 span,
+h2 span {
+    color: var(--accent);
+}
+
+
+/* Supporting Text */
+
+.eyebrow {
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.2em;
+
+    color: var(--accent);
+    text-transform: uppercase;
+}
+
+.intro {
+    font-size: clamp(20px, 2.5vw, 28px);
+    line-height: 1.35;
+}
+
+.muted,
+.section-head > p:last-child {
+    color: var(--muted);
+}
+
+
+/* ==================================================
+   08. BUTTONS
+================================================== */
+
+.button {
+    display: inline-block;
+
+    padding: 12px 20px;
+    margin: 8px 8px 0 0;
+
+    border-radius: 4px;
+
+    background: var(--orange);
+    color: var(--ink);
+
+    font-weight: 750;
+}
+
+.button:hover {
+    background: #F18B60;
+}
+
+
+/* Outlined Button */
+
+.button.outline {
+    background: transparent;
+    color: var(--fg);
+
+    border: 1px solid var(--line);
+}
+
+
+/* ==================================================
+   09. HERO SECTION
+================================================== */
+
+.hero {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 48px;
+
+    min-height: calc(100svh - 86px);
+}
+
+
+/* Hero Artwork */
+
+.hero-art {
+    position: relative;
+
+    display: grid;
+    place-items: center;
+
+    aspect-ratio: 1;
+    border-radius: 50%;
+
+    background: var(--orange);
+    color: var(--ink);
+
+    overflow: hidden;
+
+    transform: translateY(var(--parallax, 0px));
+}
+
+.hero-art strong {
+    font: 900 clamp(70px, 13vw, 160px) var(--heading);
+    letter-spacing: -0.1em;
+}
+
+.hero-art strong span {
+    color: var(--cream);
+}
+
+.hero-art small {
+    position: absolute;
+    bottom: 18%;
+
+    font-size: 10px;
+    letter-spacing: 0.12em;
+}
+
+
+/* Decorative Orbit Elements */
+
+.orbit {
+    position: absolute;
+
+    width: 85%;
+    height: 85%;
+
+    border: 1px solid #11111140;
+    border-radius: 50%;
+
+    transform: rotate(-35deg) scaleY(0.55);
+}
+
+.o2 {
+    transform: rotate(35deg) scaleY(0.55);
+}
+
+.o3 {
+    transform: rotate(90deg) scaleY(0.55);
+}
+
+
+/* ==================================================
+   10. ABOUT ME SECTION
+================================================== */
+
+.about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 50px;
+}
+
+
+/* ==================================================
+   11. PROJECTS SECTION
+================================================== */
+
+#projects {
+    padding-inline: 0;
+}
+
+#projects .section-head {
+    padding-inline: max(
+        24px,
+        calc((100% - 1120px) / 2)
+    );
+}
+
+
+/* --------------------------------------------------
+   11.1 Carousel Container
+-------------------------------------------------- */
+
+.carousel-window {
+    overflow: hidden;
+}
+
+
+/* 
+   Native horizontal scrolling and scroll snapping.
+   JavaScript dynamically controls card scaling
+   and opacity according to the centre position.
+*/
+
+.carousel-track {
+    --card-width: min(68vw, 490px);
+
+    display: flex;
+    align-items: stretch;
+    gap: 18px;
+
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    scroll-snap-type: x mandatory;
+
+    padding: 30px calc((100% - var(--card-width)) / 2);
+
+    touch-action: pan-x pan-y;
+}
+
+.carousel-track::-webkit-scrollbar {
+    display: none;
+}
+
+
+/* Mouse Dragging State */
+
+.carousel-track.dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+    user-select: none;
+}
+
+
+/* --------------------------------------------------
+   11.2 Project Cards
+-------------------------------------------------- */
+
+.card {
+    flex: 0 0 var(--card-width);
+    min-width: 0;
+
+    scroll-snap-align: center;
+
+    border: 1px solid #666;
+    border-radius: 24px;
+
+    background: var(--ink);
+    color: var(--cream);
+
+    overflow: hidden;
+    cursor: pointer;
+
+    /* Dynamic Centre-Focused Scaling */
+    transform: scale(var(--scale, 0.82));
+    opacity: var(--opacity, 0.65);
+
+    transition:
+        transform 0.12s linear,
+        opacity 0.12s linear;
+}
+
+.card.is-active {
+    border-color: var(--orange);
+}
+
+
+/* --------------------------------------------------
+   11.3 Project Visuals
+-------------------------------------------------- */
+
+.visual {
+    position: relative;
+
+    display: grid;
+    place-items: center;
+
+    height: clamp(180px, 29vw, 300px);
+
+    background: #27211e;
+    color: #F18B60;
+
+    overflow: hidden;
+}
+
+.visual svg {
+    width: 88%;
+}
+
+.visual small {
+    position: absolute;
+    bottom: 14px;
+    left: 18px;
+
+    font-size: 10px;
+    letter-spacing: 0.1em;
+}
+
+
+/* --------------------------------------------------
+   11.4 Project Information
+-------------------------------------------------- */
+
+.card-body {
+    padding: clamp(18px, 3vw, 30px);
+}
+
+.card-body p {
+    color: #d6cfc3;
+}
+
+.card-body .project-number {
+    color: #F18B60;
+
+    font-size: 12px;
+    letter-spacing: 0.15em;
+}
+
+
+/* Technology Tags */
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.tags span {
+    padding: 4px 10px;
+
+    border: 1px solid currentColor;
+    border-radius: 30px;
+
+    font-size: 11px;
+}
+
+
+/* --------------------------------------------------
+   11.5 KAWASAN Dashboard Illustration
+-------------------------------------------------- */
+
+.mock {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+
+    height: 110px;
+}
+
+.mock i {
+    width: 24px;
+    height: 40%;
+
+    background: #F18B60;
+    border-radius: 3px;
+}
+
+.mock i:nth-child(2) {
+    height: 70%;
+}
+
+.mock i:nth-child(3) {
+    height: 50%;
+}
+
+.mock i:nth-child(4) {
+    height: 95%;
+}
+
+.mock i:nth-child(5) {
+    height: 80%;
+}
+
+
+/* --------------------------------------------------
+   11.6 Hadir Project Illustration
+-------------------------------------------------- */
+
+.checkmark {
+    display: grid;
+    place-items: center;
+
+    width: 110px;
+    height: 110px;
+
+    border: 1px solid #F18B60;
+    border-radius: 50%;
+
+    font-size: 70px;
+}
+
+
+/* --------------------------------------------------
+   11.7 Carousel Navigation Controls
+-------------------------------------------------- */
+
+.carousel-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+
+    padding: 12px 20px;
+}
+
+
+/* Previous and Next Buttons */
+
+.carousel-controls button {
+    width: 44px;
+    height: 44px;
+
+    border: 1px solid var(--line);
+    border-radius: 50%;
+
+    background: transparent;
+    color: var(--fg);
+}
+
+.carousel-controls button:hover {
+    background: var(--orange);
+    color: var(--ink);
+}
+
+
+/* Pagination Dots */
+
+.dots {
+    display: flex;
+    gap: 5px;
+}
+
+.dots button {
+    display: grid;
+    place-items: center;
+
+    width: 28px;
+    height: 32px;
+
+    border: 0;
+}
+
+.dots button::after {
+    content: '';
+
+    width: 8px;
+    height: 8px;
+
+    border-radius: 20px;
+    background: currentColor;
+}
+
+.dots button[aria-current=true]::after {
+    width: 20px;
+    background: var(--orange);
+}
+
+
+/* Project Counter */
+
+#project-status {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+
+/* ==================================================
+   12. EXPERIENCE & ACTIVITIES SECTION
+================================================== */
+
+.experience-list {
+    display: grid;
+    gap: 20px;
+}
+
+
+/* Experience Cards */
+
+.experience-card {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    gap: 28px;
+
+    padding: clamp(24px, 4vw, 42px);
+
+    background: var(--panel);
+
+    border: 1px solid var(--line);
+    border-radius: 18px;
+}
+
+
+/* Category and Organisation */
+
+.experience-category,
+.experience-org {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.experience-category {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+
+    text-transform: uppercase;
+}
+
+.experience-date {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* Responsibilities and Achievements */
+
+.experience-content ul {
+    padding-left: 20px;
+}
+
+.experience-content li {
+    margin-bottom: 8px;
+}
+
+.experience-content li::marker {
+    color: var(--accent);
+}
+
+
+/* ==================================================
+   13. SPORTS & TECHNICAL SKILLS
+================================================== */
+
+/* Shared Grid Layout */
+
+.sports-grid,
+.skill-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+
+/* Shared Card Styling */
+
+.sport,
+.skill-grid div {
+    padding: 30px;
+
+    border: 1px solid var(--line);
+    border-radius: 18px;
+
+    background: var(--panel);
+}
+
+
+/* Sports Icons */
+
+.sport-icon {
+    font-size: 60px;
+    color: var(--accent);
+}
+
+
+/* Technical Skills Grid */
+
+.skill-grid {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.skill-grid div {
+    font-weight: 700;
+    text-align: center;
+}
+
+
+/* ==================================================
+   14. CONTACT SECTION
+================================================== */
+
+.contact {
+    display: grid;
+    align-content: center;
+
+    text-align: center;
+}
+
+
+/* ==================================================
+   15. FOOTER
+================================================== */
+
+footer {
+    display: flex;
+    justify-content: space-between;
+
+    padding:
+        30px
+        max(24px, calc((100% - 1120px) / 2));
+
+    font-size: 13px;
+}
+
+
+/* ==================================================
+   16. SCROLL REVEAL ANIMATIONS
+================================================== */
+
+/* Initial Hidden State */
+
+.motion .reveal {
+    opacity: 0;
+    translate: 0 24px;
+
+    transition:
+        opacity 0.65s,
+        translate 0.65s;
+}
+
+
+/* Visible State */
+
+.motion .reveal.visible {
+    opacity: 1;
+    translate: 0 0;
+}
+
+
+/* ==================================================
+   17. RESPONSIVE DESIGN
+================================================== */
+
+@media (max-width: 700px) {
+
+    /* ----------------------------------------------
+       17.1 Mobile Navigation
+    ---------------------------------------------- */
+
+    nav {
+        grid-template-columns: 1fr 42px 1fr;
+        gap: 5px;
+
+        min-height: 70px;
+        padding: 0 8px;
     }
 
     .brand {
-        width: 44px;
-        height: 44px;
+        width: 42px;
+        height: 42px;
+
         font-size: 20px;
     }
 
     .links {
         gap: 4px;
-        grid-template-columns: auto auto;
-        justify-content: space-evenly;
     }
 
     .links a {
-        font-size: clamp(10px, 2.8vw, 13px);
+        font-size: clamp(10px, 2.8vw, 14px);
+    }
+
+
+    /* ----------------------------------------------
+       17.2 Single-Column Layouts
+    ---------------------------------------------- */
+
+    .hero,
+    .about,
+    .experience-card,
+    .sports-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+
+    /* ----------------------------------------------
+       17.3 Mobile Hero Artwork
+    ---------------------------------------------- */
+
+    .hero-art {
+        max-width: 340px;
+        width: 100%;
+
+        margin: auto;
+    }
+
+
+    /* ----------------------------------------------
+       17.4 Mobile Technical Skills
+    ---------------------------------------------- */
+
+    .skill-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+
+    /* ----------------------------------------------
+       17.5 Mobile Project Carousel
+    ---------------------------------------------- */
+
+    .carousel-track {
+        --card-width: 76vw;
+
+        gap: 8px;
+    }
+
+    .card {
+        border-radius: 16px;
     }
 }
 
+
+/* ==================================================
+   18. REDUCED MOTION ACCESSIBILITY
+================================================== */
+
+/*
+   Disable unnecessary animations for users who
+   have enabled reduced-motion preferences.
+*/
+
 @media (prefers-reduced-motion: reduce) {
-    .brand, .links a { transition: none; }
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .hero-art {
+        transform: none;
+    }
+
+    .motion .reveal {
+        opacity: 1;
+        translate: none;
+    }
 }
