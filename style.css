@@ -1,4 +1,3 @@
-
 /* ==================================================
    01. COLOUR PALETTE & TYPOGRAPHY
 ================================================== */
@@ -182,10 +181,9 @@ nav {
    seamless scroll-driven colour transitions.
 */
 
-main > section {
+main>section {
     padding:
-        clamp(85px, 12vw, 160px)
-        max(24px, calc((100% - 1120px) / 2));
+        clamp(85px, 12vw, 160px) max(24px, calc((100% - 1120px) / 2));
 
     min-height: 65vh;
 }
@@ -260,7 +258,7 @@ h2 span {
 }
 
 .muted,
-.section-head > p:last-child {
+.section-head>p:last-child {
     color: var(--muted);
 }
 
@@ -393,10 +391,8 @@ h2 span {
 }
 
 #projects .section-head {
-    padding-inline: max(
-        24px,
-        calc((100% - 1120px) / 2)
-    );
+    padding-inline: max(24px,
+            calc((100% - 1120px) / 2));
 }
 
 
@@ -405,43 +401,36 @@ h2 span {
 -------------------------------------------------- */
 
 .carousel-window {
+    position: relative;
     overflow: hidden;
 }
 
-
-/* 
-   Native horizontal scrolling and scroll snapping.
-   JavaScript dynamically controls card scaling
-   and opacity according to the centre position.
-*/
-
 .carousel-track {
-    --card-width: min(68vw, 490px);
+    /* Carousel Dimensions */
+    --card-width: min(72vw, 780px);
+    --card-height: 540px;
 
-    display: flex;
-    align-items: stretch;
-    gap: 18px;
+    position: relative;
 
-    overflow-x: auto;
-    scrollbar-width: none;
+    width: 100%;
+    height: calc(var(--card-height) + 60px);
 
-    scroll-snap-type: x mandatory;
+    overflow: hidden;
 
-    padding: 30px calc((100% - var(--card-width)) / 2);
-
-    touch-action: pan-x pan-y;
-}
-
-.carousel-track::-webkit-scrollbar {
-    display: none;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
 }
 
 
-/* Mouse Dragging State */
+/* Active Dragging State */
 
 .carousel-track.dragging {
-    scroll-snap-type: none;
     cursor: grabbing;
+}
+
+.carousel-track img {
+    -webkit-user-drag: none;
     user-select: none;
 }
 
@@ -451,10 +440,17 @@ h2 span {
 -------------------------------------------------- */
 
 .card {
-    flex: 0 0 var(--card-width);
+    position: absolute;
+
+    top: 30px;
+    left: 50%;
+
+    width: var(--card-width);
+    height: var(--card-height);
     min-width: 0;
 
-    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
 
     border: 1px solid #666;
     border-radius: 24px;
@@ -465,17 +461,31 @@ h2 span {
     overflow: hidden;
     cursor: pointer;
 
-    /* Dynamic Centre-Focused Scaling */
-    transform: scale(var(--scale, 0.82));
-    opacity: var(--opacity, 0.65);
+    /* Dynamic Carousel Position */
+    transform:
+        translateX(calc(-50% + var(--offset, 0px))) scale(var(--scale, 0.82));
 
-    transition:
-        transform 0.12s linear,
-        opacity 0.12s linear;
+    opacity: var(--opacity, 0);
+
+    z-index: var(--depth, 1);
+
+    will-change: transform, opacity;
+
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
 }
+
+
+/* Active Centre Card */
 
 .card.is-active {
     border-color: var(--orange);
+}
+
+
+/* Hide Inactive Cards from Pointer Interaction */
+
+.card[aria-hidden="true"] {
+    pointer-events: none;
 }
 
 
@@ -489,7 +499,8 @@ h2 span {
     display: grid;
     place-items: center;
 
-    height: clamp(180px, 29vw, 300px);
+    flex: 1;
+    min-height: 180px;
 
     background: #27211e;
     color: #F18B60;
@@ -516,7 +527,13 @@ h2 span {
 -------------------------------------------------- */
 
 .card-body {
-    padding: clamp(18px, 3vw, 30px);
+    flex-shrink: 0;
+
+    padding: clamp(18px, 3vw, 32px);
+}
+
+.card-body h3 {
+    font-size: clamp(22px, 3vw, 34px);
 }
 
 .card-body p {
@@ -678,6 +695,29 @@ h2 span {
     color: var(--muted);
 }
 
+/* Automatic Rotation Control */
+
+#carousel-autoplay {
+    display: grid;
+    place-items: center;
+
+    width: 44px;
+    height: 44px;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    border: 1px solid var(--line);
+    border-radius: 50%;
+
+    background: transparent;
+    color: var(--fg);
+}
+
+#carousel-autoplay:hover {
+    background: var(--orange);
+    color: var(--ink);
+}
 
 /* ==================================================
    12. EXPERIENCE & ACTIVITIES SECTION
@@ -809,8 +849,7 @@ footer {
     justify-content: space-between;
 
     padding:
-        30px
-        max(24px, calc((100% - 1120px) / 2));
+        30px max(24px, calc((100% - 1120px) / 2));
 
     font-size: 13px;
 }
@@ -913,13 +952,27 @@ footer {
     ---------------------------------------------- */
 
     .carousel-track {
-        --card-width: 76vw;
+        --card-width: 84vw;
+        --card-height: 440px;
 
-        gap: 8px;
+        height: calc(var(--card-height) + 40px);
     }
 
     .card {
+        top: 20px;
         border-radius: 16px;
+    }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    .card-body h3 {
+        font-size: 23px;
+    }
+
+    .card-body p {
+        font-size: 14px;
     }
 }
 

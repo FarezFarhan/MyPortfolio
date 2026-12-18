@@ -373,24 +373,10 @@ document.querySelector('#year').textContent =
     new Date().getFullYear();
 
 
+
 /* ==================================================
-   07. PROJECT CAROUSEL CONFIGURATION
+   07. INFINITE CAROUSEL CONFIGURATION
 ================================================== */
-
-/*
-   Centre-focused carousel supporting:
-
-   - Native touch scrolling
-   - Mouse dragging
-   - Keyboard navigation
-   - Pagination dots
-   - Previous and next buttons
-   - Infinite looping
-   - Dynamic card scaling
-*/
-
-
-/* Carousel DOM Elements */
 
 const track = document.querySelector('#project-track');
 
@@ -402,543 +388,948 @@ const count = cards.length;
 
 const dots = document.querySelector('.dots');
 
+const prevButton = document.querySelector('#prev');
+const nextButton = document.querySelector('#next');
 
-/* Carousel State */
+const projectStatus =
+    document.querySelector('#project-status');
 
-let active = 0;
-let dragging = false;
+const carouselControls =
+    document.querySelector('.carousel-controls');
+
+
+/* Carousel Settings */
+
+const carouselConfig = {
+    animationDuration: 600,
+    autoplayInterval: 4500,
+
+    cardSpacing: 0.48,
+    scaleReduction: 0.18,
+    opacityReduction: 0.28,
+
+    dragThreshold: 5
+};
+
+
+/* Carousel Position */
+
+let currentPosition = 0;
+let targetPosition = 0;
+
+let animationFrame = null;
+
+
+/* Interaction State */
+
+let isDragging = false;
+let hasDragged = false;
 
 let startX = 0;
-let startScroll = 0;
+let dragOrigin = 0;
 
-let moved = false;
-let targetIndex = null;
+let pointerId = null;
 
 
-/* ==================================================
-   08. CAROUSEL POSITIONING
-================================================== */
+/* Autoplay State */
 
-/**
- * Calculates the horizontal scroll position required
- * to centre a particular project card.
- */
+let autoplayTimer = null;
 
-const center = card =>
-
-    track.scrollLeft +
-
-    card.getBoundingClientRect().left +
-
-    card.getBoundingClientRect().width / 2 -
-
-    track.getBoundingClientRect().left -
-
-    track.clientWidth / 2;
+let isPaused = reduced.matches;
+let isHovered = false;
+let hasFocus = false;
+let isInView = true;
 
 
 /* ==================================================
-   09. INFINITE CAROUSEL LOOPING
+   08. CIRCULAR POSITIONING UTILITIES
 ================================================== */
 
 /*
-   Clone the first and last cards so neighbouring
-   projects remain visible at the carousel boundaries.
+   Keeps project indices within the valid range,
+   including negative positions.
 */
 
-function clone(card) {
-
-    const c = card.cloneNode(true);
-
-    c.removeAttribute('tabindex');
-
-    c.setAttribute(
-        'aria-hidden',
-        'true'
-    );
-
-    c.dataset.clone = 'true';
-
-    return c;
+function modulo(value, length) {
+    return ((value % length) + length) % length;
 }
 
 
-/* Insert Cloned Cards */
+/* Calculate Distance Between Overlapping Cards */
 
-track.prepend(
-    clone(cards[count - 1])
-);
-
-track.append(
-    clone(cards[0])
-);
-
-
-/* Original and Cloned Cards */
-
-const all = [
-    ...track.querySelectorAll('.card')
-];
+function getCardSpacing() {
+    return (
+        cards[0].offsetWidth *
+        carouselConfig.cardSpacing
+    );
+}
 
 
-/* ==================================================
-   10. CAROUSEL NAVIGATION FUNCTION
-================================================== */
+/* Smooth Deceleration */
 
-/**
- * Scrolls the carousel to a specified card.
- */
-
-function go(i, smooth = true) {
-
-    targetIndex = i;
-
-    track.scrollTo({
-
-        left: center(all[i]),
-
-        behavior:
-            smooth && !reduced.matches
-                ? 'smooth'
-                : 'instant'
-    });
+function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
 }
 
 
 /* ==================================================
-   11. CAROUSEL PAGINATION DOTS
+   09. CREATE CONTINUOUS CARD SLOTS
 ================================================== */
 
 /*
-   Automatically creates one navigation dot
-   for every original project card.
+   Create repeated visual slots around the carousel.
+
+   Unlike the previous scroll-reset implementation,
+   these slots are positioned mathematically.
+
+   Slots are recycled only when they are outside
+   the visible carousel area.
 */
 
-cards.forEach((card, i) => {
+const slotCount = 7;
 
-    const b = document.createElement('button');
-
-    b.type = 'button';
-
-
-    /* Accessible Button Description */
-
-    b.setAttribute(
-        'aria-label',
-        `Show ${
-            card.h3?.textContent ||
-            card.querySelector('h3').textContent
-        }`
-    );
-
-
-    /* Navigate to Selected Project */
-
-    b.addEventListener(
-        'click',
-        () => go(i + 1)
-    );
-
-
-    /* Add Button to Pagination Container */
-
-    dots.append(b);
-});
-
-
-/* ==================================================
-   12. DYNAMIC PROJECT CARD SCALING
-================================================== */
-
-/*
-   Determines which project is closest to the centre.
-
-   The centre project is displayed at full size,
-   while neighbouring projects gradually shrink
-   and become less prominent.
-*/
-
-function paint() {
-
-    const mid =
-        track.getBoundingClientRect().left +
-        track.clientWidth / 2;
-
-    let nearest = 0;
-    let dist = Infinity;
-
-
-    /* ----------------------------------------------
-       12.1 Calculate Card Distance from Centre
-    ---------------------------------------------- */
-
-    all.forEach((card, i) => {
-
-        const r = card.getBoundingClientRect();
-
-        const d = Math.abs(
-            r.left + r.width / 2 - mid
-        );
-
-
-        /* Identify the Nearest Card */
-
-        if (d < dist) {
-
-            dist = d;
-            nearest = i;
-        }
-
-
-        /* Normalised Distance */
-
-        const t = clamp(
-            d / (card.offsetWidth + 18)
-        );
-
-
-        /* ------------------------------------------
-           12.2 Dynamic Scale
-        ------------------------------------------ */
-
-        card.style.setProperty(
-            '--scale',
-            1 - 0.22 * t
-        );
-
-
-        /* ------------------------------------------
-           12.3 Dynamic Opacity
-        ------------------------------------------ */
-
-        card.style.setProperty(
-            '--opacity',
-            1 - 0.35 * t
-        );
-
-
-        /* Highlight the Centre Card */
-
-        card.classList.toggle(
-            'is-active',
-            d < 20
-        );
-    });
-
-
-    /* ----------------------------------------------
-       12.4 Determine Active Project
-    ---------------------------------------------- */
-
-    active =
-        (nearest - 1 + count) % count;
-
-
-    /* ----------------------------------------------
-       12.5 Update Pagination Dots
-    ---------------------------------------------- */
-
-    [...dots.children].forEach((b, i) => {
-
-        b.setAttribute(
-            'aria-current',
-            String(i === active)
-        );
-    });
-
-
-    /* ----------------------------------------------
-       12.6 Update Project Counter
-    ---------------------------------------------- */
-
-    document.querySelector('#project-status')
-        .textContent =
-            `0${active + 1} / 0${count}`;
-
-
-    return nearest;
-}
-
-
-/* ==================================================
-   13. CAROUSEL SCROLL & LOOP HANDLING
-================================================== */
-
-let timer;
-
-track.addEventListener(
-
-    'scroll',
-
+const slots = Array.from(
+    { length: slotCount },
     () => {
 
-        paint();
+        const slot = document.createElement('article');
 
-        clearTimeout(timer);
+        slot.className = 'card';
+        slot.setAttribute('aria-hidden', 'true');
 
+        track.appendChild(slot);
 
-        /*
-           Wait until scrolling settles before
-           repositioning cloned boundary cards.
-        */
-
-        timer = setTimeout(() => {
-
-            if (dragging) {
-                return;
-            }
-
-            const i = paint();
-
-            targetIndex = null;
-
-
-            /* Wrap from First Clone to Last Project */
-
-            if (i === 0) {
-
-                go(count, false);
-
-            /* Wrap from Last Clone to First Project */
-
-            } else if (i === count + 1) {
-
-                go(1, false);
-            }
-
-        }, 150);
-    },
-
-    { passive: true }
+        return slot;
+    }
 );
 
 
+/* Remove Original Cards from the Visible Track */
+
+cards.forEach(card => card.remove());
+
+
+/* Populate a Slot with the Correct Project */
+
+function updateSlotContent(slot, logicalIndex) {
+
+    const projectIndex = modulo(
+        logicalIndex,
+        count
+    );
+
+    if (
+        slot.dataset.projectIndex ===
+        String(projectIndex)
+    ) {
+        return;
+    }
+
+    slot.innerHTML = cards[projectIndex].innerHTML;
+
+    slot.dataset.projectIndex =
+        String(projectIndex);
+
+    /*
+       Avoid duplicate IDs when the same project
+       appears in multiple visual slots.
+    */
+
+    slot.querySelectorAll('[id]').forEach(element => {
+        element.removeAttribute('id');
+    });
+}
+
+
 /* ==================================================
-   14. PREVIOUS & NEXT BUTTONS
+   10. RENDER CAROUSEL
 ================================================== */
 
-/**
- * Moves the carousel by one project.
- */
+function renderCarousel() {
 
-function step(delta) {
+    const baseIndex = Math.floor(currentPosition);
 
-    const i = targetIndex ?? paint();
+    const spacing =
+        slots[0].offsetWidth *
+        carouselConfig.cardSpacing;
 
-    go(
-        Math.max(
-            0,
-            Math.min(count + 1, i + delta)
-        )
+    const activeLogicalIndex =
+        Math.round(currentPosition);
+
+
+    slots.forEach((slot, slotIndex) => {
+
+        /*
+           Assign each slot a continuous logical
+           position around the active project.
+        */
+
+        const logicalIndex =
+            baseIndex +
+            slotIndex -
+            Math.floor(slotCount / 2);
+
+        const distance =
+            logicalIndex - currentPosition;
+
+        const absoluteDistance =
+            Math.abs(distance);
+
+
+        /* Update Project Content */
+
+        updateSlotContent(slot, logicalIndex);
+
+        slot.dataset.logicalIndex =
+            String(logicalIndex);
+
+
+        /* ------------------------------------------
+           10.1 Horizontal Position
+        ------------------------------------------ */
+
+        const offset = distance * spacing;
+
+
+        /* ------------------------------------------
+           10.2 Dynamic Card Scaling
+        ------------------------------------------ */
+
+        const scale =
+            1 -
+            carouselConfig.scaleReduction *
+            Math.min(absoluteDistance, 2);
+
+
+        /* ------------------------------------------
+           10.3 Dynamic Opacity
+        ------------------------------------------ */
+
+        const opacity =
+            Math.max(
+                0,
+                Math.min(1, 2 - absoluteDistance)
+            ) *
+            (
+                1 -
+                carouselConfig.opacityReduction *
+                Math.min(absoluteDistance, 1)
+            );
+
+
+        /* ------------------------------------------
+           10.4 Stacking Order
+        ------------------------------------------ */
+
+        const depth =
+            100 -
+            Math.round(absoluteDistance * 20);
+
+
+        /* Apply Visual Properties */
+
+        slot.style.setProperty(
+            '--offset',
+            `${offset}px`
+        );
+
+        slot.style.setProperty(
+            '--scale',
+            scale
+        );
+
+        slot.style.setProperty(
+            '--opacity',
+            opacity
+        );
+
+        slot.style.setProperty(
+            '--depth',
+            depth
+        );
+
+
+        /* ------------------------------------------
+           10.5 Active Card State
+        ------------------------------------------ */
+
+        const isActive =
+            logicalIndex === activeLogicalIndex;
+
+        slot.classList.toggle(
+            'is-active',
+            isActive
+        );
+
+        slot.setAttribute(
+            'aria-hidden',
+            String(!isActive)
+        );
+
+        slot.inert = !isActive;
+    });
+
+
+    /* Update Pagination and Project Counter */
+
+    updateCarouselControls();
+}
+
+
+/* ==================================================
+   11. SMOOTH CAROUSEL ANIMATION
+================================================== */
+
+function animateTo(position) {
+
+    if (animationFrame !== null) {
+
+        cancelAnimationFrame(animationFrame);
+
+        animationFrame = null;
+    }
+
+    targetPosition = position;
+
+    const startingPosition = currentPosition;
+
+    const startingTime = performance.now();
+
+
+    /* Respect Reduced Motion Preferences */
+
+    if (reduced.matches) {
+
+        currentPosition = targetPosition;
+
+        renderCarousel();
+
+        return;
+    }
+
+
+    /* Animation Loop */
+
+    function animate(currentTime) {
+
+        const elapsed =
+            currentTime - startingTime;
+
+        const progress = clamp(
+            elapsed /
+            carouselConfig.animationDuration
+        );
+
+        const easedProgress =
+            easeOutCubic(progress);
+
+
+        /* Interpolate Current Position */
+
+        currentPosition =
+            startingPosition +
+            (
+                targetPosition -
+                startingPosition
+            ) * easedProgress;
+
+
+        renderCarousel();
+
+
+        /* Continue Until Animation Completes */
+
+        if (progress < 1) {
+
+            animationFrame =
+                requestAnimationFrame(animate);
+
+        } else {
+
+            currentPosition = targetPosition;
+
+            animationFrame = null;
+
+            renderCarousel();
+        }
+    }
+
+
+    animationFrame =
+        requestAnimationFrame(animate);
+}
+
+
+/* ==================================================
+   12. CAROUSEL NAVIGATION
+================================================== */
+
+function moveCarousel(direction) {
+
+    animateTo(
+        Math.round(targetPosition) + direction
     );
 }
 
 
 /* Previous Project */
 
-document.querySelector('#prev')
-    .addEventListener(
-        'click',
-        () => step(-1)
-    );
+prevButton.addEventListener('click', () => {
+
+    moveCarousel(-1);
+
+    restartAutoplay();
+});
 
 
 /* Next Project */
 
-document.querySelector('#next')
-    .addEventListener(
-        'click',
-        () => step(1)
+nextButton.addEventListener('click', () => {
+
+    moveCarousel(1);
+
+    restartAutoplay();
+});
+
+
+/* Navigate to a Specific Project */
+
+function goToProject(index) {
+
+    const currentIndex = modulo(
+        Math.round(targetPosition),
+        count
+    );
+
+    let distance = index - currentIndex;
+
+
+    /* Choose the Shortest Circular Direction */
+
+    if (distance > count / 2) {
+
+        distance -= count;
+
+    } else if (distance < -count / 2) {
+
+        distance += count;
+    }
+
+    animateTo(
+        Math.round(targetPosition) + distance
+    );
+
+    restartAutoplay();
+}
+
+
+/* ==================================================
+   13. PAGINATION DOTS
+================================================== */
+
+dots.replaceChildren();
+
+
+cards.forEach((card, index) => {
+
+    const button =
+        document.createElement('button');
+
+    button.type = 'button';
+
+    const title =
+        card.querySelector('h3').textContent;
+
+
+    button.setAttribute(
+        'aria-label',
+        `Show ${title}`
     );
 
 
-/* ==================================================
-   15. KEYBOARD NAVIGATION
-================================================== */
+    button.addEventListener('click', () => {
 
-track.addEventListener('keydown', e => {
-
-
-    /* Left and Right Arrow Keys */
-
-    if (
-        e.key === 'ArrowLeft' ||
-        e.key === 'ArrowRight'
-    ) {
-
-        e.preventDefault();
-
-        step(
-            e.key === 'ArrowLeft' ? -1 : 1
-        );
+        goToProject(index);
+    });
 
 
-    /* Home and End Keys */
-
-    } else if (
-        e.key === 'Home' ||
-        e.key === 'End'
-    ) {
-
-        e.preventDefault();
-
-        go(
-            e.key === 'Home' ? 1 : count
-        );
-    }
+    dots.appendChild(button);
 });
 
 
+/* Update Active Pagination Dot */
+
+function updateCarouselControls() {
+
+    const activeIndex = modulo(
+        Math.round(currentPosition),
+        count
+    );
+
+
+    [...dots.children].forEach((button, index) => {
+
+        button.setAttribute(
+            'aria-current',
+            String(index === activeIndex)
+        );
+    });
+
+
+    /* Format Project Counter */
+
+    const currentNumber =
+        String(activeIndex + 1).padStart(2, '0');
+
+    const totalNumber =
+        String(count).padStart(2, '0');
+
+    projectStatus.textContent =
+        `${currentNumber} / ${totalNumber}`;
+}
+
+
 /* ==================================================
-   16. MOUSE DRAG INTERACTION
+   14. AUTOMATIC CAROUSEL ROTATION
 ================================================== */
 
-/* ----------------------------------------------
-   16.1 Start Dragging
----------------------------------------------- */
+function stopAutoplay() {
 
-track.addEventListener('pointerdown', e => {
+    clearInterval(autoplayTimer);
 
-    /*
-       Native scrolling handles touch gestures.
-       Custom dragging is only needed for a mouse.
-    */
+    autoplayTimer = null;
+}
+
+
+/* Start Automatic Rotation */
+
+function startAutoplay() {
+
+    stopAutoplay();
 
     if (
-        e.pointerType !== 'mouse' ||
-        e.button !== 0
+        isPaused ||
+        isHovered ||
+        hasFocus ||
+        isDragging ||
+        !isInView ||
+        document.hidden ||
+        reduced.matches
     ) {
         return;
     }
 
-    dragging = true;
-    moved = false;
 
-    startX = e.clientX;
-    startScroll = track.scrollLeft;
+    autoplayTimer = setInterval(() => {
+
+        moveCarousel(1);
+
+    }, carouselConfig.autoplayInterval);
+}
+
+
+/* Restart Timer After Manual Interaction */
+
+function restartAutoplay() {
+
+    stopAutoplay();
+
+    startAutoplay();
+}
+
+
+/* ==================================================
+   15. PAUSE AND PLAY CONTROL
+================================================== */
+
+const autoplayButton =
+    document.createElement('button');
+
+autoplayButton.id = 'carousel-autoplay';
+autoplayButton.type = 'button';
+
+carouselControls.appendChild(autoplayButton);
+
+
+/* Update Button Appearance */
+
+function updateAutoplayButton() {
+
+    autoplayButton.textContent =
+        isPaused ? '▶' : 'Ⅱ';
+
+    autoplayButton.setAttribute(
+        'aria-label',
+        isPaused
+            ? 'Resume automatic rotation'
+            : 'Pause automatic rotation'
+    );
+
+    autoplayButton.title =
+        isPaused
+            ? 'Resume automatic rotation'
+            : 'Pause automatic rotation';
+}
+
+
+/* Toggle Automatic Rotation */
+
+autoplayButton.addEventListener('click', () => {
+
+    isPaused = !isPaused;
+
+    updateAutoplayButton();
+
+    restartAutoplay();
+});
+
+
+/* ==================================================
+   16. PAUSE DURING USER INTERACTION
+================================================== */
+
+track.addEventListener('mouseenter', () => {
+
+    isHovered = true;
+
+    stopAutoplay();
+});
+
+
+track.addEventListener('mouseleave', () => {
+
+    isHovered = false;
+
+    startAutoplay();
+});
+
+
+/* Pause During Keyboard Navigation */
+
+const carouselSection =
+    document.querySelector('#projects');
+
+carouselSection.addEventListener('focusin', () => {
+
+    hasFocus = true;
+
+    stopAutoplay();
+});
+
+
+carouselSection.addEventListener('focusout', event => {
+
+    if (!carouselSection.contains(event.relatedTarget)) {
+
+        hasFocus = false;
+
+        startAutoplay();
+    }
+});
+
+
+/* Pause When Browser Tab Is Hidden */
+
+document.addEventListener('visibilitychange', () => {
+
+    if (document.hidden) {
+
+        stopAutoplay();
+
+    } else {
+
+        startAutoplay();
+    }
+});
+
+
+/* Respect Changes to Motion Preferences */
+
+reduced.addEventListener('change', () => {
+
+    if (reduced.matches) {
+
+        isPaused = true;
+
+        animateTo(Math.round(currentPosition));
+    }
+
+    updateAutoplayButton();
+
+    restartAutoplay();
+});
+
+
+/* ==================================================
+   17. TOUCH AND MOUSE DRAGGING
+================================================== */
+
+track.addEventListener('pointerdown', event => {
+
+    if (!event.isPrimary) {
+        return;
+    }
+
+    if (
+        event.pointerType === 'mouse' &&
+        event.button !== 0
+    ) {
+        return;
+    }
+
+    if (
+        event.target.closest(
+            'a, button, input, select, textarea'
+        )
+    ) {
+        return;
+    }
+
+
+    /* Stop Automatic Rotation */
+
+    stopAutoplay();
+
+
+    /* Stop Current Animation */
+
+    if (animationFrame !== null) {
+
+        cancelAnimationFrame(animationFrame);
+
+        animationFrame = null;
+    }
+
+
+    /* Record Drag Starting Position */
+
+    isDragging = true;
+    hasDragged = false;
+
+    startX = event.clientX;
+
+    dragOrigin = currentPosition;
+
+    targetPosition = currentPosition;
+
+    pointerId = event.pointerId;
 });
 
 
 /* ----------------------------------------------
-   16.2 Handle Mouse Movement
+   17.1 Handle Pointer Movement
 ---------------------------------------------- */
 
-track.addEventListener('pointermove', e => {
+track.addEventListener('pointermove', event => {
 
-    if (!dragging) {
+    if (
+        !isDragging ||
+        event.pointerId !== pointerId
+    ) {
         return;
     }
 
-    const dx = e.clientX - startX;
+    const movement =
+        event.clientX - startX;
 
 
-    /* Prevent Accidental Dragging */
+    /* Ignore Small Accidental Movements */
 
-    if (Math.abs(dx) > 5) {
+    if (
+        !hasDragged &&
+        Math.abs(movement) <
+        carouselConfig.dragThreshold
+    ) {
+        return;
+    }
 
-        moved = true;
+
+    if (!hasDragged) {
+
+        hasDragged = true;
 
         track.classList.add('dragging');
 
-        track.setPointerCapture(e.pointerId);
-
-        track.scrollLeft = startScroll - dx;
+        track.setPointerCapture(event.pointerId);
     }
+
+
+    /* Convert Drag Distance into Card Position */
+
+    const spacing =
+        slots[0].offsetWidth *
+        carouselConfig.cardSpacing;
+
+    currentPosition =
+        dragOrigin - movement / spacing;
+
+    targetPosition = currentPosition;
+
+
+    renderCarousel();
 });
 
 
 /* ----------------------------------------------
-   16.3 Finish Dragging
+   17.2 Finish Dragging
 ---------------------------------------------- */
 
-function finish() {
+function finishDragging(event) {
 
-    if (!dragging) {
+    if (
+        !isDragging ||
+        event.pointerId !== pointerId
+    ) {
         return;
     }
 
-    dragging = false;
+    isDragging = false;
 
     track.classList.remove('dragging');
 
 
+    /* Release Pointer Capture */
+
+    if (track.hasPointerCapture(pointerId)) {
+
+        track.releasePointerCapture(pointerId);
+    }
+
+    pointerId = null;
+
+
     /* Snap to the Nearest Project */
 
-    if (moved) {
+    animateTo(
+        Math.round(currentPosition)
+    );
 
-        go(paint());
-    }
+
+    restartAutoplay();
 }
 
 
-/* Drag Completion Event Listeners */
-
-track.addEventListener(
-    'pointerup',
-    finish
-);
-
-track.addEventListener(
-    'pointercancel',
-    finish
-);
+/* Drag Completion Events */
 
 window.addEventListener(
     'pointerup',
-    finish
+    finishDragging
+);
+
+window.addEventListener(
+    'pointercancel',
+    finishDragging
 );
 
 
+/* Prevent Accidental Clicks After Dragging */
+
+track.addEventListener('click', event => {
+
+    if (hasDragged) {
+
+        event.preventDefault();
+
+        event.stopPropagation();
+
+        hasDragged = false;
+    }
+
+}, true);
+
+
 /* ==================================================
-   17. PROJECT CARD CLICK INTERACTION
+   18. KEYBOARD NAVIGATION
 ================================================== */
 
-/*
-   Clicking a neighbouring card moves it into
-   the centre of the carousel.
-*/
+track.tabIndex = 0;
 
-all.forEach((card, i) => {
+track.addEventListener('keydown', event => {
 
-    card.addEventListener('click', () => {
+    if (event.target !== track) {
+        return;
+    }
 
-        if (!moved) {
+    if (event.key === 'ArrowLeft') {
 
-            go(i);
-        }
+        event.preventDefault();
 
-        moved = false;
-    });
+        moveCarousel(-1);
+
+    } else if (event.key === 'ArrowRight') {
+
+        event.preventDefault();
+
+        moveCarousel(1);
+
+    } else if (event.key === 'Home') {
+
+        event.preventDefault();
+
+        goToProject(0);
+
+    } else if (event.key === 'End') {
+
+        event.preventDefault();
+
+        goToProject(count - 1);
+    }
 });
 
 
 /* ==================================================
-   18. RESPONSIVE CAROUSEL HANDLING
+   19. RESPONSIVE AND VISIBILITY HANDLING
 ================================================== */
 
-/*
-   Keep the active project centred when
-   the browser window changes size.
-*/
+/* Recalculate Positions on Window Resize */
 
-addEventListener(
+window.addEventListener(
     'resize',
-    () => go(active + 1, false)
+    renderCarousel
 );
 
 
-/* ==================================================
-   19. CAROUSEL INITIALISATION
-================================================== */
+/* Pause When Carousel Is Outside the Viewport */
 
-/*
-   Position the first original project in the centre
-   after the browser prepares the initial layout.
-*/
+if ('IntersectionObserver' in window) {
+
+    isInView = false;
+
+    const carouselObserver =
+        new IntersectionObserver(entries => {
+
+            entries.forEach(entry => {
+
+                isInView = entry.isIntersecting;
+
+                if (isInView) {
+
+                    startAutoplay();
+
+                } else {
+
+                    stopAutoplay();
+                }
+            });
+
+        }, {
+            threshold: 0.15
+        });
+
+
+    carouselObserver.observe(track);
+}
+
+
+/* ==================================================
+   20. CAROUSEL INITIALISATION
+================================================== */
 
 requestAnimationFrame(() => {
 
-    go(1, false);
+    renderCarousel();
 
-    paint();
+    updateAutoplayButton();
+
+    startAutoplay();
 });
