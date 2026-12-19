@@ -465,11 +465,11 @@ h2 span {
     transform:
         translateX(calc(-50% + var(--offset, 0px))) scale(var(--scale, 0.82));
 
-    opacity: var(--opacity, 0);
+    opacity: 1;
 
     z-index: var(--depth, 1);
 
-    will-change: transform, opacity;
+    will-change: transform;
 
     box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
 }
@@ -1008,3 +1008,84 @@ footer {
         translate: none;
     }
 }
+
+/* Software and language marks */
+.skill-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.skill-grid div {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 12px;
+    font-size: 14px;
+    padding: 22px 8px;
+}
+.skill-grid img {
+    width: 72px;
+    height: 72px;
+    padding: 13px;
+    background: #fffaf1;
+    border-radius: 17px;
+    object-fit: contain;
+}
+.phone-row, #copy-phone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+.phone-row { margin-bottom: 20px; font-variant-numeric: tabular-nums; }
+#copy-phone {
+    padding: 10px 14px;
+    min-height: 44px;
+    border: 1px solid currentColor;
+    border-radius: 30px;
+    color: inherit;
+    background: transparent;
+    font-size: 14px;
+}
+#copy-phone:hover { background: var(--fg); color: var(--bg); }
+.carousel-track { isolation: isolate; }
+@media (max-width: 850px) {
+    .skill-grid { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+    .links { grid-template-columns: auto auto; align-items: center; }
+}
+@media (max-width: 580px) {
+    .skill-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .carousel-track { --card-height: 490px; }
+    .carousel-controls { gap: 8px; }
+    .dots { order: 5; flex-basis: 100%; justify-content: center; }
+    .hero, .about, .experience-card, .sports-grid { grid-template-columns: minmax(0,1fr); }
+    h1 { font-size: min(16.5vw, 80px); }
+    h2 { font-size: min(10vw, 50px); }
+    .hero-art small { font-size: 8px; }
+}
+@media (max-width: 700px) {
+    .card .visual { min-height: 120px; }
+    .card .visual small { font-size: 9px; letter-spacing: .06em; }
+    .card .checkmark { width: 84px; height: 84px; font-size: 48px; }
+    .card .mock { height: 78px; }
+}
+@media (max-width: 370px) {
+    .card-body { padding: 15px; }
+    .card-body p, .card-body h3 { margin-bottom: 12px; }
+}
+
+/* KAWASAN competition certificates */
+.kawasan-certificates { margin-top: 24px; }
+.kawasan-certificates h4 { margin: 0 0 12px; line-height: 1.4; }
+.kawasan-certificates a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+    line-height: 1.4;
+    font-size: 15px;
+    font-weight: 600;
+}
+.kawasan-certificates small { display: block; margin-top: 4px; font-weight: 400; }
+.kawasan-certificates strong { white-space: nowrap; color: var(--accent); font-size: 12px; }
+.kawasan-certificates a:hover span, .kawasan-certificates a:focus-visible span { text-decoration: underline; }

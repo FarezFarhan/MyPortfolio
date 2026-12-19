@@ -406,7 +406,6 @@ const carouselConfig = {
 
     cardSpacing: 0.48,
     scaleReduction: 0.18,
-    opacityReduction: 0.28,
 
     dragThreshold: 5
 };
@@ -588,34 +587,11 @@ function renderCarousel() {
            10.1 Horizontal Position
         ------------------------------------------ */
 
-        const offset = distance * spacing;
-
-
-        /* ------------------------------------------
-           10.2 Dynamic Card Scaling
-        ------------------------------------------ */
-
-        const scale =
-            1 -
-            carouselConfig.scaleReduction *
-            Math.min(absoluteDistance, 2);
-
-
-        /* ------------------------------------------
-           10.3 Dynamic Opacity
-        ------------------------------------------ */
-
-        const opacity =
-            Math.max(
-                0,
-                Math.min(1, 2 - absoluteDistance)
-            ) *
-            (
-                1 -
-                carouselConfig.opacityReduction *
-                Math.min(absoluteDistance, 1)
-            );
-
+        // The fourth card emerges from behind a neighbour. Keep
+        // distant cards inside the stack so none peek out at rest.
+        const offset = clamp(distance, -1, 1) * spacing;
+        const scale = 1 - carouselConfig.scaleReduction * Math.min(absoluteDistance, 2);
+        slot.style.visibility = absoluteDistance >= 2 ? 'hidden' : 'visible';
 
         /* ------------------------------------------
            10.4 Stacking Order
@@ -638,10 +614,7 @@ function renderCarousel() {
             scale
         );
 
-        slot.style.setProperty(
-            '--opacity',
-            opacity
-        );
+
 
         slot.style.setProperty(
             '--depth',
@@ -1332,4 +1305,31 @@ requestAnimationFrame(() => {
     updateAutoplayButton();
 
     startAutoplay();
+});
+
+/* Copy the international number without display spaces. */
+const copyPhone = document.querySelector('#copy-phone');
+let phoneFeedback;
+
+copyPhone.addEventListener('click', async () => {
+    const number = document.querySelector('#phone-number').getAttribute('href').slice(4);
+    const label = copyPhone.querySelector('span');
+    clearTimeout(phoneFeedback);
+    try {
+        await navigator.clipboard.writeText(number);
+        label.textContent = 'Copied!';
+    } catch {
+        const field = document.createElement('textarea');
+        field.value = number;
+        field.style.cssText = 'position:fixed;top:0;left:-9999px';
+        document.body.append(field);
+        field.select();
+        let copied = false;
+        try { copied = document.execCommand('copy'); } catch {}
+        field.remove();
+        copyPhone.focus({preventScroll:true});
+        label.textContent = copied ? 'Copied!' : 'Copy failed';
+        if (!copied) window.prompt('Copy phone number', number);
+    }
+    phoneFeedback = setTimeout(() => { label.textContent = 'Copy'; }, 2000);
 });
